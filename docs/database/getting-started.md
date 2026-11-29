@@ -53,6 +53,18 @@ Post.transaction { … }                 # on the model's connection
 
 Nested transactions use savepoints. Queries made by the same fiber inside the block reuse the transaction's connection. The transaction commits when the block ends, also with `return` or `break`, and rolls back when it raises. Run code after commit with `Silth::DB.connection.after_commit { … }` (jobs and events have `dispatch_after_commit`).
 
+## Read-only transactions
+
+SQL that users write themselves (a report builder, an analytics screen) runs best where it cannot change anything and cannot run forever:
+
+```crystal
+rows = Silth::DB.connection.read_only(statement_timeout: 15.seconds) do |conn|
+  conn.query("SELECT status, count(*) FROM invoices WHERE org_id = $1 GROUP BY status", [org_id] of Silth::DB::Value)
+end
+```
+
+The block gets one connection inside a read-only transaction that is always rolled back, whatever the block does. A write raises a `QueryError`, and so does a statement that runs past `statement_timeout` (PostgreSQL and MySQL; SQLite refuses writes with `query_only` and has no timeout). Statements go to the connection as written, with the driver's own placeholders (`$1` on PostgreSQL), so a `?` in the user's SQL stays a `?`. `read_only` cannot be called inside `transaction { }`.
+
 ## Read replicas
 
 ```yaml
@@ -87,3 +99,11 @@ A replica that cannot be reached is skipped for 10 seconds and its reads go to t
 ## Errors
 
 `Silth::DB::UniqueViolation`, `ForeignKeyViolation`, `NotNullViolation`, `SerializationFailure` (all `QueryError`) are raised consistently across drivers.
+
+A `QueryError` carries the driver's error `code` (`"23505"`, `1062`…) and the failing `sql`. Its `message` adds the detail, the hint, the code and the SQL for the logs; `server_message` is the server's sentence alone, the one to show a user whose query was refused, with `detail` and `hint` beside it. On PostgreSQL, `fields` holds every field of the error report by its one-letter code:
+
+```crystal
+rescue ex : Silth::DB::UniqueViolation
+  ex.fields['n']? # => "index_users_on_email", the constraint
+  ex.fields['t']? # => "users"
+```
