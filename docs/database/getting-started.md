@@ -63,7 +63,7 @@ rows = Silth::DB.connection.read_only(statement_timeout: 15.seconds) do |conn|
 end
 ```
 
-The block gets one connection inside a read-only transaction that is always rolled back, whatever the block does. A write raises a `QueryError`, and so does a statement that runs past `statement_timeout` (PostgreSQL and MySQL; SQLite refuses writes with `query_only` and has no timeout). Statements go to the connection as written, with the driver's own placeholders (`$1` on PostgreSQL), so a `?` in the user's SQL stays a `?`. `read_only` cannot be called inside `transaction { }`.
+The block gets one connection inside a read-only transaction that is always rolled back, whatever the block does. A write raises a `QueryError`, and so does a statement that runs past `statement_timeout` (PostgreSQL `statement_timeout`, MySQL `max_execution_time`, MariaDB `max_statement_time`, each put back afterwards; SQLite refuses writes with `query_only` and has no timeout). Statements go to the connection as written, with the driver's own placeholders (`$1` on PostgreSQL), so a `?` in the user's SQL stays a `?`. `read_only` cannot be called inside `transaction { }`.
 
 ## Read replicas
 

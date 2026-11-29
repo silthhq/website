@@ -21,6 +21,17 @@ params.file("avatar")        # Silth::UploadedFile?
 params.json                  # JSON::Any for JSON bodies
 ```
 
+### The raw body
+
+`ctx.raw_body` is the body exactly as it arrived, read once and kept, also after `params` parsed it. A webhook signature covers these bytes and not the parsed values, so verify against them:
+
+```crystal
+signature = ctx.header("Stripe-Signature") || return head(400)
+expected = OpenSSL::HMAC.hexdigest(:sha256, secret, "#{timestamp}.#{ctx.raw_body}")
+```
+
+Multipart bodies stream to temporary files and are not kept: their raw body is empty.
+
 ## Form requests
 
 Typed, validated input objects — perfect for APIs (and documented automatically in OpenAPI).
