@@ -11,7 +11,7 @@ The global `silth` binary handles framework tasks and forwards everything else t
 | `silth new <name> [--db=postgres]` | create an application |
 | `silth serve` | dev server: rebuild on change, restart, live reload |
 | `silth build` | release binaries + fingerprinted assets |
-| `silth check [--spec]` | type-check the app without building it (a few seconds) |
+| `silth check [--spec] [--watch]` | type-check the app without building it (a few seconds) |
 | `silth test` | `crystal spec` in the test environment |
 | `silth g <generator> <Name> [fields]` | code generators |
 | `silth routes [--json]` | list routes |
@@ -26,9 +26,12 @@ The global `silth` binary handles framework tasks and forwards everything else t
 silth check              # every target of shard.yml (server and src/cli.cr), as one program
 silth check --spec       # the specs too
 silth check src/app.cr   # given files
+silth check --watch      # again after each change, faster
 ```
 
-`silth check` runs the compiler's semantic analysis without generating code: type errors, wrong arguments and template mistakes show up in about half the time of a build. Run it after each change; it is what agents should use between edits.
+`silth check` runs the compiler's semantic analysis without generating code: type errors, wrong arguments and template mistakes show up in less than half the time of a build. Run it after each change; it is what agents should use between edits.
+
+`--watch` keeps the next compiler warm: Crystal's standard library and the framework are already loaded, only your application is left to read. In a new app a change is checked in 2.7 s instead of 5 s, and a syntax error shows up at once. A change made during a check starts it over; saving a file without changing it does nothing.
 
 ## Generators
 

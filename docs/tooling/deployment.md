@@ -21,7 +21,7 @@ Checklist:
 
 ## Worker processes
 
-Crystal runs one thread per process. To use every core, start several processes on the same port:
+By default a process runs its fibers on one thread. To use every core, start several processes on the same port:
 
 ```yaml
 # config/server.yml
@@ -32,6 +32,25 @@ when@production:
 ```
 
 `WEB_CONCURRENCY=4 bin/<app>` or `bin/cli server --workers 4` overrides it. The first process becomes a supervisor: it starts the workers with `SO_REUSEPORT` (the Linux kernel spreads connections between them), restarts a worker that dies, and on `INT`/`TERM` stops them gracefully. Each worker has its own database pool, so `pool × workers` must stay under the database's `max_connections`. macOS accepts the option but does not balance connections: use workers on Linux.
+
+## Threads
+
+```yaml
+# config/server.yml
+workers: 1
+threads: ${SILTH_THREADS:-auto}   # one per CPU (shared between the workers when there are several)
+```
+
+`threads` runs the fibers of a process in parallel, on Crystal's execution contexts. `SILTH_THREADS=4 bin/<app>` or `bin/cli server --threads 4` overrides it; the default is `1`.
+
+| | `workers` | `threads` |
+|---|---|---|
+| Speed | the best: nothing is shared | about 1.5 times one thread, the garbage collector is shared |
+| Memory cache, live components, channels | one per process (use Redis or PostgreSQL to share them) | shared |
+| Database connections | `pool × workers` | `pool` |
+| Your code | nothing to change | class variables and other shared state must be thread-safe |
+
+Start with `workers`. Choose `threads` when requests must share memory, or when connections are scarce. See [Concurrency](../digging-deeper/concurrency.md#several-threads) for what thread-safe means here.
 
 ## Docker
 

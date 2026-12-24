@@ -17,7 +17,7 @@ when@development:
   debug: true
 ```
 
-Other files of a new app: `server.yml` (`host`, `port`, `workers`), `database.yml`, `auth.yml` (password hashing, JWT, login throttling), `cache.yml`, `queue.yml`, `mail.yml`, `storage.yml`, `session.yml`, `security.yml`, `logging.yml`, `profiler.yml`, `telemetry.yml`. Every key has a default.
+Other files of a new app: `server.yml` (`host`, `port`, `workers`, `threads`), `database.yml`, `auth.yml` (password hashing, JWT, login throttling), `cache.yml`, `queue.yml`, `mail.yml`, `storage.yml`, `session.yml`, `security.yml`, `logging.yml`, `profiler.yml`, `telemetry.yml`. Every key has a default.
 
 ## Environment variables
 
