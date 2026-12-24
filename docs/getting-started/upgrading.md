@@ -65,7 +65,7 @@ Every `vX.Y.Z` tag of [silthhq/framework](https://github.com/silthhq/framework/r
 - `NUMERIC`/`DECIMAL` columns are read as `Decimal` and `DATE` columns as `Date`. Model columns typed `Float64` or `Time` keep working (values are converted); raw rows from `Silth::DB.query` hold the new types. Move money columns to `Decimal` ([Decimals & dates](../database/decimals-dates.md)).
 - `JSON::Serializable` structs and hashes now write times with milliseconds, like models: `json_time_precision: 0` in `config/app.yml` keeps the previous format.
 - Generators stop on an unknown field type: check scripts that call `silth g` with custom types.
-- Optional: `workers:` in `config/server.yml`, `config/auth.yml` for Argon2id, `silth check` in your workflow.
+- Optional: `workers:` and `threads:` in `config/server.yml`, `config/auth.yml` for Argon2id, `silth check` in your workflow.
 
 ## Following main
 
