@@ -30,6 +30,8 @@ dependencies:
     path: ../framework
 ```
 
+What comes next: [ROADMAP.md](ROADMAP.md).
+
 ## License
 
 MIT
