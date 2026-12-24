@@ -16,14 +16,19 @@ headers:
   x-honeycomb-team: ${HONEYCOMB_KEY}
 ```
 
+The environment does the same, with the standard variables: `OTEL_EXPORTER_OTLP_ENDPOINT`, `OTEL_EXPORTER_OTLP_HEADERS` (`x-honeycomb-team=abc,x-other=1`, values URL encoded) and `OTEL_SERVICE_NAME`.
+
 ## Automatic instrumentation
 
 - A **server span** per request named after the route (`GET /posts/:id`) with HTTP semantic conventions; incoming `traceparent` headers are honored.
 - **Client spans** for SQL queries (`db.system.name`, `db.query.text`).
 - `traceparent` propagation on `Silth::HTTPClient` calls.
 - **Consumer spans** for jobs.
+- The exception behind a 500 response, or behind a failed job, as an `exception` event of its span (type, message, backtrace).
 - Logs carry `trace_id` / `span_id`.
 - Metrics: `http.server.request.duration`, `db.client.operation.duration`, `http.client.request.duration` (histograms) and `silth.jobs` (counter).
+
+Spans and metrics leave every 5 seconds, and when the process stops. Metrics count every request, whatever `sample_rate` keeps of the traces. Each process has its own `service.instance.id`.
 
 ## Custom spans and metrics
 
