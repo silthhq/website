@@ -52,7 +52,7 @@ Helpers that take a block are used with control tags (`<% … do %>`):
 <% end %>
 ```
 
-`form_with` adds the CSRF token and the `_method` field for `patch`/`delete`.
+`form_with` adds the CSRF token and the `_method` field for `patch`/`delete`. Fields are named after the model (`post[title]`); pass `scope: "article"` for another prefix, or `scope: nil` for none (`title`).
 
 ## Helpers
 
